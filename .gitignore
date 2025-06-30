@@ -1,0 +1,46 @@
+# ---- Python byte‑code ----
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ---- Virtual environments ----
+venv/
+.env/
+ENV/
+.venv/
+
+# ---- VS Code settings ----
+.vscode/
+
+# ---- Build & packaging ----
+build/
+dist/
+*.egg-info/
+.eggs/
+*.whl
+
+# ---- Test / coverage ----
+.pytest_cache/
+.tox/
+.nox/
+coverage.*
+.coverage
+htmlcov/
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+
+# ---- Logs & temp files ----
+*.log
+*.tmp
+
+# ---- Environment / secrets ----
+.env
+.env.*
+
+# ---- OS generated ----
+.DS_Store
+Thumbs.db
+
+# ---- Project artefacts ----
+ntpc_bills.csv
