@@ -3,6 +3,7 @@ import argparse
 import os
 import re
 
+
 def split_column(df, column):
     def splitter(value: str):
         if pd.isna(value):
@@ -62,6 +63,7 @@ def main():
     parser.add_argument("--keywords", nargs="*", help="Keywords to filter (e.g. 低碳 永續)")
     parser.add_argument("--search-column", default="reason", help="Column to search keywords in (default: reason)")
     parser.add_argument( "--area-file", help="姓名→選區號碼 對應表 (xlsx / csv)，需含 name, area 兩欄")
+    parser.add_argument("--split-by-area", action="store_true", help="Split output into separate CSV files by area number" )
 
     args = parser.parse_args()
 
@@ -94,6 +96,36 @@ def main():
 
     df.to_csv(args.output, index=False, encoding="utf-8-sig")
     print(f"✅ 已輸出：{args.output}")
+
+    if args.split_by_area:
+    # 只針對這兩欄
+        area_columns = ["provider_area_nums", "supporter_area_nums"]
+
+        # 統整所有選區號碼
+        all_areas = set()
+        for col in area_columns:
+            if col in df.columns:
+                df[col].dropna().str.split("、").apply(all_areas.update)
+
+        all_areas = {a for a in all_areas if a and a != "None"}
+
+        # 建立資料夾
+        output_dir = "areas"
+        os.makedirs(output_dir, exist_ok=True)
+
+        # 根據選區號碼分檔
+        for area in sorted(all_areas):
+            area_df = df[
+                df[area_columns].apply(
+                    lambda row: any(
+                        area in (row[col] or "").split("、")
+                        for col in area_columns if col in row   
+                    ), axis=1
+                )
+            ]
+            output_file = os.path.join(output_dir, f"area_{area}.csv")
+            area_df.to_csv(output_file, index=False, encoding="utf-8-sig")
+            print(f"Output for area {area}: {output_file}")
 
 if __name__ == "__main__":
     main()
