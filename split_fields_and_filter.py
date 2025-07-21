@@ -100,6 +100,11 @@ def main():
         output_dir = args.output
         os.makedirs(output_dir, exist_ok=True)
 
+        # 防止已存在同名「檔案」
+        if os.path.isfile(output_dir):
+            print(f"❌ 錯誤：'{output_dir}' 已經是檔案，不能當資料夾用。請改 --output 名稱或先刪除該檔。")
+            return
+
         # 根據輸入欄位判斷要分哪些 area_num 欄位
         area_columns = [f"{base}_area_nums" for base in args.columns if f"{base}_area_nums" in df.columns]
 
